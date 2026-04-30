@@ -1,0 +1,134 @@
+{
+  "app": {
+    "name": "কর্জে হাসানা",
+    "tagline": "শাখা ব্যবস্থাপনা"
+  },
+  "common": {
+    "back": "ফিরে যান",
+    "cancel": "বাতিল",
+    "confirm": "নিশ্চিত করুন",
+    "save": "সংরক্ষণ করুন",
+    "next": "পরবর্তী",
+    "submit": "জমা দিন",
+    "search": "খুঁজুন",
+    "close": "বন্ধ",
+    "edit": "সম্পাদনা",
+    "delete": "মুছুন",
+    "today": "আজ",
+    "yes": "হ্যাঁ",
+    "no": "না",
+    "loading": "লোড হচ্ছে...",
+    "error": "ত্রুটি",
+    "retry": "আবার চেষ্টা করুন",
+    "or": "অথবা"
+  },
+  "auth": {
+    "loginTitle": "লগইন করুন",
+    "username": "ব্যবহারকারীর নাম",
+    "password": "পাসওয়ার্ড",
+    "loginCta": "লগইন",
+    "loginError": "ব্যবহারকারীর নাম বা পাসওয়ার্ড ভুল",
+    "pinSetupTitle": "পিন তৈরি করুন",
+    "pinSetupSubtitle": "৪ সংখ্যার পিন দিন",
+    "pinConfirmTitle": "পিন নিশ্চিত করুন",
+    "pinUnlockTitle": "পিন দিয়ে আনলক করুন",
+    "pinMismatch": "পিন মিলেনি, আবার চেষ্টা করুন",
+    "pinWrong": "ভুল পিন",
+    "logout": "লগআউট"
+  },
+  "tabs": {
+    "home": "হোম",
+    "teams": "দল",
+    "reports": "রিপোর্ট",
+    "account": "একাউন্ট"
+  },
+  "home": {
+    "cashInHand": "নগদ স্থিতি",
+    "todaysCollection": "আজকের সংগ্রহ",
+    "todaysDeposit": "আজকের সঞ্চয়",
+    "todaysInstallment": "আজকের কিস্তি",
+    "todaysDisbursement": "আজকের কর্জ",
+    "quickActions": "দ্রুত কার্যক্রম",
+    "recentActivity": "সাম্প্রতিক কার্যক্রম",
+    "noActivity": "কোনো কার্যক্রম নেই"
+  },
+  "actions": {
+    "deposit": "সঞ্চয় জমা",
+    "installment": "কর্জ ফেরত",
+    "loanDisbursement": "কর্জ প্রদান",
+    "addMember": "সদস্য যোগ",
+    "addTeam": "দল যোগ",
+    "report": "রিপোর্ট"
+  },
+  "deposit": {
+    "title": "সঞ্চয় জমা",
+    "amountLabel": "সঞ্চয় জমার পরিমাণ",
+    "cta": "জমা করুন",
+    "successTitle": "জমা সফল হয়েছে",
+    "newBalance": "নতুন স্থিতি"
+  },
+  "installment": {
+    "title": "কর্জ ফেরত",
+    "amountLabel": "কিস্তির পরিমাণ",
+    "cta": "জমা করুন",
+    "remaining": "বাকি",
+    "totalLoan": "কর্জের পরিমাণ",
+    "kistiProgress": "কিস্তি",
+    "monthlyKisti": "মাসিক কিস্তি",
+    "fullySettled": "কর্জ সম্পূর্ণ পরিশোধ হয়েছে 🎉",
+    "amountTooLarge": "অতিরিক্ত পরিমাণ"
+  },
+  "loanDisbursement": {
+    "title": "কর্জ প্রদান",
+    "amountLabel": "কর্জের পরিমাণ",
+    "totalKisti": "মোট কিস্তি",
+    "loanReason": "কর্জের কারণ",
+    "monthlyComputed": "মাসিক কিস্তি",
+    "reviewCta": "পর্যালোচনা করুন",
+    "confirmTitle": "আপনি কি নিশ্চিত?",
+    "confirmCta": "নিশ্চিত করুন",
+    "memberHasActiveLoan": "এই সদস্যের চলমান কর্জ আছে",
+    "activeLoanBadge": "চলমান কর্জ"
+  },
+  "members": {
+    "selectMember": "সদস্য নির্বাচন করুন",
+    "recent": "সাম্প্রতিক",
+    "selectTeam": "দল নির্বাচন করুন",
+    "searchByName": "নাম দিয়ে খুঁজুন",
+    "searchAll": "নাম বা মোবাইলে খুঁজুন",
+    "guardian": "পিতা",
+    "balance": "সঞ্চয় স্থিতি",
+    "memberCount": "{{count}} জন",
+    "serial": "সিরিয়াল",
+    "team": "দল"
+  },
+  "teams": {
+    "title": "দল",
+    "addTeam": "নতুন দল যোগ করুন",
+    "teamName": "দলের নাম",
+    "address": "ঠিকানা",
+    "noTeams": "কোনো দল নেই"
+  },
+  "account": {
+    "title": "আমার একাউন্ট",
+    "profile": "প্রোফাইল",
+    "branch": "শাখা",
+    "role": "ভূমিকা",
+    "changePassword": "পাসওয়ার্ড পরিবর্তন",
+    "syncStatus": "সিঙ্ক স্ট্যাটাস",
+    "language": "ভাষা",
+    "version": "সংস্করণ"
+  },
+  "sync": {
+    "allSynced": "সব সিঙ্ক হয়েছে",
+    "pending": "{{count}}টি অপেক্ষমান",
+    "failed": "{{count}}টি ত্রুটি"
+  },
+  "errors": {
+    "network": "নেটওয়ার্ক সমস্যা",
+    "generic": "একটি সমস্যা হয়েছে",
+    "duplicateDeposit": "এই তারিখে এই পরিমাণ ইতিমধ্যে জমা আছে",
+    "memberHasActiveLoan": "এই সদস্যের চলমান কর্জ আছে",
+    "insufficientBalance": "যথেষ্ট ব্যালেন্স নেই"
+  }
+}

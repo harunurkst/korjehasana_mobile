@@ -1,0 +1,17 @@
+{
+  "app": { "name": "Korje Hasana", "tagline": "Branch Manager" },
+  "common": {
+    "back": "Back", "cancel": "Cancel", "confirm": "Confirm", "save": "Save",
+    "next": "Next", "submit": "Submit", "search": "Search", "close": "Close",
+    "edit": "Edit", "delete": "Delete", "today": "Today", "yes": "Yes", "no": "No",
+    "loading": "Loading...", "error": "Error", "retry": "Retry", "or": "or"
+  },
+  "auth": {
+    "loginTitle": "Login", "username": "Username", "password": "Password",
+    "loginCta": "Login", "loginError": "Wrong username or password",
+    "pinSetupTitle": "Set PIN", "pinSetupSubtitle": "Enter a 4-digit PIN",
+    "pinConfirmTitle": "Confirm PIN", "pinUnlockTitle": "Unlock with PIN",
+    "pinMismatch": "PINs don't match", "pinWrong": "Wrong PIN", "logout": "Logout"
+  },
+  "tabs": { "home": "Home", "teams": "Teams", "reports": "Reports", "account": "Account" }
+}

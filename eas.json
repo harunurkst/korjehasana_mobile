@@ -1,0 +1,42 @@
+{
+  "cli": {
+    "version": ">= 13.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://10.206.159.241:8000/api/v1",
+        "EXPO_PUBLIC_MOCK_MODE": "0"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://korjehasana.com/api/v1",
+        "EXPO_PUBLIC_MOCK_MODE": "0"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://korjehasana.com/api/v1",
+        "EXPO_PUBLIC_MOCK_MODE": "0"
+      }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}
