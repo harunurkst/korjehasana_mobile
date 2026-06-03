@@ -39,21 +39,25 @@
   "tabs": {
     "home": "হোম",
     "teams": "দল",
+    "loans": "কর্জ",
     "reports": "রিপোর্ট",
     "account": "একাউন্ট"
   },
   "home": {
     "cashInHand": "নগদ স্থিতি",
+    "todaysReport": "আজকের রিপোর্ট",
     "todaysCollection": "আজকের সংগ্রহ",
-    "todaysDeposit": "আজকের সঞ্চয়",
-    "todaysInstallment": "আজকের কিস্তি",
-    "todaysDisbursement": "আজকের কর্জ",
+    "todaysDeposit": "সঞ্চয়",
+    "todaysInstallment": "কিস্তি",
+    "todaysDisbursement": "কর্জ",
+    "todaysBalance": "ব্যালেন্স",
     "quickActions": "দ্রুত কার্যক্রম",
     "recentActivity": "সাম্প্রতিক কার্যক্রম",
     "noActivity": "কোনো কার্যক্রম নেই"
   },
   "actions": {
     "deposit": "সঞ্চয় জমা",
+    "withdraw": "উত্তোলন",
     "installment": "কর্জ ফেরত",
     "loanDisbursement": "কর্জ প্রদান",
     "addMember": "সদস্য যোগ",
@@ -66,6 +70,14 @@
     "cta": "জমা করুন",
     "successTitle": "জমা সফল হয়েছে",
     "newBalance": "নতুন স্থিতি"
+  },
+  "withdraw": {
+    "title": "উত্তোলন",
+    "amountLabel": "উত্তোলনের পরিমাণ",
+    "cta": "উত্তোলন করুন",
+    "successTitle": "উত্তোলন সফল হয়েছে",
+    "remainingBalance": "অবশিষ্ট স্থিতি",
+    "amountTooLarge": "অতিরিক্ত পরিমাণ"
   },
   "installment": {
     "title": "কর্জ ফেরত",

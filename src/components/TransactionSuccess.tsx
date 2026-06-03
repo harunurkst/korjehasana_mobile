@@ -8,7 +8,7 @@ import { fmt } from '@/utils/fmt';
 import { colors, radius, spacing } from '@/theme';
 import type { Member } from '@/types/api';
 
-export type TxnSuccessType = 'deposit' | 'installment' | 'loan-disbursement';
+export type TxnSuccessType = 'deposit' | 'withdraw' | 'installment' | 'loan-disbursement';
 
 export interface TransactionSuccessProps {
   type: TxnSuccessType;
@@ -20,15 +20,19 @@ export interface TransactionSuccessProps {
     loanFullySettled?: boolean;
     newLoanInstallments?: number;
     newLoanMonthly?: number;
+    withdrawnFromBalance?: number;
   };
   nextAction?: { label: string; hint?: string; onPress: () => void };
   onAnother: () => void;
   anotherLabel: string;
   onDone: () => void;
+  /** When true, the transaction was queued offline and will sync later. */
+  offline?: boolean;
 }
 
 const TITLES: Record<TxnSuccessType, string> = {
   deposit: 'জমা সফল হয়েছে',
+  withdraw: 'উত্তোলন সফল হয়েছে',
   installment: 'কিস্তি জমা সফল',
   'loan-disbursement': 'কর্জ প্রদান সফল',
 };
@@ -42,6 +46,7 @@ export function TransactionSuccess({
   onAnother,
   anotherLabel,
   onDone,
+  offline,
 }: TransactionSuccessProps) {
   const { t } = useTranslation();
   return (
@@ -52,6 +57,14 @@ export function TransactionSuccess({
         </View>
 
         <Text variant="h1" center>{TITLES[type]}</Text>
+
+        {offline ? (
+          <View style={styles.offlineBanner}>
+            <Text variant="caption" color="warning" center>
+              📵 অফলাইনে সংরক্ষিত — ইন্টারনেট এলে সিঙ্ক হবে
+            </Text>
+          </View>
+        ) : null}
 
         <Text variant="amount" color="primary" center style={styles.amount}>
           {fmt.currency(amount)}
@@ -67,6 +80,15 @@ export function TransactionSuccess({
             <View style={styles.divider}>
               <Text variant="caption" color="textMuted">নতুন স্থিতি</Text>
               <Text variant="bodyMedium" color="success">
+                {fmt.currency(context.newSavingsBalance)}
+              </Text>
+            </View>
+          ) : null}
+
+          {type === 'withdraw' && context.newSavingsBalance != null ? (
+            <View style={styles.divider}>
+              <Text variant="caption" color="textMuted">অবশিষ্ট স্থিতি</Text>
+              <Text variant="bodyMedium" color="warning">
                 {fmt.currency(context.newSavingsBalance)}
               </Text>
             </View>
@@ -163,4 +185,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   actions: { gap: spacing.md, marginTop: spacing.lg },
+  offlineBanner: {
+    backgroundColor: colors.warningLight,
+    borderRadius: radius.md,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.base,
+  },
 });

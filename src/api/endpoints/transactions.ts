@@ -3,11 +3,17 @@ import type {
   DepositPayload,
   InstallmentPayload,
   LoanDisbursementPayload,
+  WithdrawPayload,
   BulkItemResult,
 } from '@/types/api';
 
 export async function postDeposit(payload: DepositPayload): Promise<{ id: number }> {
   const { data } = await api.post<{ id: number }>('/transaction/deposit/', payload);
+  return data;
+}
+
+export async function postWithdraw(payload: WithdrawPayload): Promise<{ id: number }> {
+  const { data } = await api.post<{ id: number }>('/transaction/withdraw/', payload);
   return data;
 }
 

@@ -1,15 +1,17 @@
 import React from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, Stack, useRouter } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { membersApi } from '@/api';
 import { colors, radius, spacing } from '@/theme';
 import { fmt } from '@/utils/fmt';
+import { extractApiError } from '@/utils/apiError';
 
 export default function MemberDetailScreen() {
   const router = useRouter();
+  const qc = useQueryClient();
   const { id } = useLocalSearchParams<{ id: string }>();
   const memberId = Number(id);
 
@@ -18,6 +20,28 @@ export default function MemberDetailScreen() {
     queryFn: () => membersApi.getMember(memberId),
     enabled: !Number.isNaN(memberId),
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: () => membersApi.deleteMember(memberId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['members'] });
+      qc.invalidateQueries({ queryKey: ['teams'] });
+      router.back();
+    },
+    onError: (err) => Alert.alert('ত্রুটি', extractApiError(err, 'মুছে ফেলা যায়নি')),
+  });
+
+  const confirmDelete = () => {
+    if (!memberQuery.data) return;
+    Alert.alert(
+      'সদস্য মুছবেন?',
+      `${memberQuery.data.name}-কে মুছে ফেলবেন? এটি ফেরানো যাবে না।`,
+      [
+        { text: 'বাতিল', style: 'cancel' },
+        { text: 'মুছুন', style: 'destructive', onPress: () => deleteMutation.mutate() },
+      ],
+    );
+  };
 
   if (memberQuery.isLoading) {
     return (
@@ -85,6 +109,14 @@ export default function MemberDetailScreen() {
             onPress={() => router.push({ pathname: '/(app)/loan-disbursement', params: { memberId: String(m.id) } })}
           />
         )}
+        {!m.active_loan && (m.savings_balance ?? 0) <= 0 ? (
+          <Button
+            title="সদস্য মুছুন"
+            variant="danger"
+            loading={deleteMutation.isPending}
+            onPress={confirmDelete}
+          />
+        ) : null}
       </View>
     </ScrollView>
   );

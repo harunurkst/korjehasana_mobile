@@ -59,7 +59,8 @@ export function AmountInput({ value, onChange, label, max }: AmountInputProps) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
   display: {
-    paddingVertical: spacing.xl,
+    flexShrink: 1,
+    paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },

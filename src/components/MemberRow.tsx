@@ -5,7 +5,7 @@ import { Text } from './Text';
 import { fmt } from '@/utils/fmt';
 import type { Member } from '@/types/api';
 
-export type TxnContext = 'deposit' | 'installment' | 'loan-disbursement';
+export type TxnContext = 'deposit' | 'withdraw' | 'installment' | 'loan-disbursement';
 
 interface MemberRowProps {
   member: Member;
@@ -75,6 +75,17 @@ interface RowStatus {
 function rowStatus(member: Member, context: TxnContext): RowStatus {
   if (context === 'deposit') {
     return { disabled: false, line1: fmt.currency(member.savings_balance) };
+  }
+  if (context === 'withdraw') {
+    if (member.savings_balance <= 0) {
+      return {
+        disabled: true,
+        badge: 'স্থিতি নেই',
+        badgeBg: colors.surfaceAlt,
+        badgeFg: colors.textMuted,
+      };
+    }
+    return { disabled: false, line1: fmt.currency(member.savings_balance), line2: 'সঞ্চয় স্থিতি' };
   }
   if (context === 'installment') {
     if (!member.active_loan) {

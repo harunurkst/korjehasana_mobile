@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useOfflineMutation } from '@/sync/useOfflineMutation';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
@@ -11,7 +12,9 @@ import { DateField } from '@/components/DateField';
 import { MemberCard } from '@/components/MemberCard';
 import { MemberPicker } from '@/components/MemberPicker';
 import { TransactionSuccess } from '@/components/TransactionSuccess';
-import { transactionsApi, membersApi } from '@/api';
+import { TxnModeToggle } from '@/components/TxnModeToggle';
+import { useInterceptBack } from '@/hooks/useInterceptBack';
+import { membersApi } from '@/api';
 import { todayIso } from '@/utils/dateFormat';
 import { fmt } from '@/utils/fmt';
 import { colors, radius, spacing } from '@/theme';
@@ -23,6 +26,7 @@ interface SuccessState {
   member: Member;
   remainingDue: number;
   fullySettled: boolean;
+  offline: boolean;
 }
 
 export default function InstallmentScreen() {
@@ -48,29 +52,40 @@ export default function InstallmentScreen() {
     if (!member && !params.memberId && !success) setPickerOpen(true);
   }, [member, params.memberId, success]);
 
-  const mutation = useMutation({
-    mutationFn: () =>
-      transactionsApi.postInstallment({
-        loan: member!.active_loan!.id,
-        amount,
-        date,
-      }),
-    onSuccess: () => {
+  const { submit, isPending } = useOfflineMutation();
+
+  const resetToForm = useCallback(() => {
+    setSuccess(null);
+    setAmount(0);
+    setDate(todayIso());
+  }, []);
+  useInterceptBack(!!success, resetToForm);
+
+  const handleSubmit = async () => {
+    if (!member?.active_loan) return;
+    try {
+      const result = await submit({
+        kind: 'installment',
+        memberId: member.id,
+        memberName: member.name,
+        payload: { loan: member.active_loan.id, amount, date },
+      });
       qc.invalidateQueries({ queryKey: ['branch-summary'] });
-      qc.invalidateQueries({ queryKey: ['member', member?.id] });
+      qc.invalidateQueries({ queryKey: ['member', member.id] });
       qc.invalidateQueries({ queryKey: ['members'] });
-      const remaining = Math.max(0, member!.active_loan!.total_due - amount);
+      qc.invalidateQueries({ queryKey: ['loans'] });
+      const remaining = Math.max(0, member.active_loan.total_due - amount);
       setSuccess({
         amount,
-        member: member!,
+        member,
         remainingDue: remaining,
         fullySettled: remaining === 0,
+        offline: result.offline,
       });
-    },
-    onError: (err) => {
+    } catch (err) {
       Alert.alert(t('common.error'), extractApiError(err, t('errors.generic')));
-    },
-  });
+    }
+  };
 
   // === Success state ===
   if (success) {
@@ -79,6 +94,7 @@ export default function InstallmentScreen() {
         type="installment"
         member={success.member}
         amount={success.amount}
+        offline={success.offline}
         context={{
           remainingLoan: success.remainingDue,
           loanFullySettled: success.fullySettled,
@@ -113,6 +129,23 @@ export default function InstallmentScreen() {
     <SafeAreaView edges={['bottom']} style={styles.container}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.body}>
+          <TxnModeToggle
+            mode="installment"
+            onSwitch={(next) => {
+              if (next === 'deposit') {
+                router.replace({
+                  pathname: '/(app)/deposit',
+                  params: member ? { memberId: String(member.id) } : {},
+                });
+              } else if (next === 'withdraw') {
+                router.replace({
+                  pathname: '/(app)/withdraw',
+                  params: member ? { memberId: String(member.id) } : {},
+                });
+              }
+            }}
+          />
+
           {member ? (
             <MemberCard member={member} context="installment" onEdit={() => setPickerOpen(true)} />
           ) : (
@@ -144,8 +177,8 @@ export default function InstallmentScreen() {
             subtitle={fmt.currency(amount)}
             size="xl"
             disabled={!canSubmit}
-            loading={mutation.isPending}
-            onPress={() => mutation.mutate()}
+            loading={isPending}
+            onPress={handleSubmit}
           />
         </View>
       </KeyboardAvoidingView>

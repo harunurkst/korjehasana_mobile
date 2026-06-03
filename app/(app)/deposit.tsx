@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useOfflineMutation } from '@/sync/useOfflineMutation';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
@@ -11,7 +12,9 @@ import { DateField } from '@/components/DateField';
 import { MemberCard } from '@/components/MemberCard';
 import { MemberPicker } from '@/components/MemberPicker';
 import { TransactionSuccess } from '@/components/TransactionSuccess';
-import { transactionsApi, membersApi } from '@/api';
+import { TxnModeToggle } from '@/components/TxnModeToggle';
+import { useInterceptBack } from '@/hooks/useInterceptBack';
+import { membersApi } from '@/api';
 import { todayIso } from '@/utils/dateFormat';
 import { fmt } from '@/utils/fmt';
 import { colors, radius, spacing } from '@/theme';
@@ -21,6 +24,7 @@ import type { Member } from '@/types/api';
 interface SuccessState {
   amount: number;
   member: Member;
+  offline: boolean;
 }
 
 export default function DepositScreen() {
@@ -50,19 +54,34 @@ export default function DepositScreen() {
     }
   }, [member, params.memberId, success]);
 
-  const mutation = useMutation({
-    mutationFn: () =>
-      transactionsApi.postDeposit({ member: member!.id, amount, date }),
-    onSuccess: () => {
+  const { submit, isPending } = useOfflineMutation();
+
+  // Back from the success view returns to the form with the same member still
+  // selected — fresh amount/date so the user can do another transaction.
+  const resetToForm = useCallback(() => {
+    setSuccess(null);
+    setAmount(0);
+    setDate(todayIso());
+  }, []);
+  useInterceptBack(!!success, resetToForm);
+
+  const handleSubmit = async () => {
+    if (!member) return;
+    try {
+      const result = await submit({
+        kind: 'deposit',
+        memberId: member.id,
+        memberName: member.name,
+        payload: { member: member.id, amount, date },
+      });
       qc.invalidateQueries({ queryKey: ['branch-summary'] });
-      qc.invalidateQueries({ queryKey: ['member', member?.id] });
+      qc.invalidateQueries({ queryKey: ['member', member.id] });
       qc.invalidateQueries({ queryKey: ['members'] });
-      setSuccess({ amount, member: member! });
-    },
-    onError: (err) => {
+      setSuccess({ amount, member, offline: result.offline });
+    } catch (err) {
       Alert.alert(t('common.error'), extractApiError(err, t('errors.generic')));
-    },
-  });
+    }
+  };
 
   // === Success state ===
   if (success) {
@@ -73,6 +92,7 @@ export default function DepositScreen() {
         type="deposit"
         member={success.member}
         amount={success.amount}
+        offline={success.offline}
         context={{ newSavingsBalance: newBalance }}
         nextAction={
           hasActiveLoan
@@ -85,7 +105,15 @@ export default function DepositScreen() {
                     params: { memberId: String(success.member.id) },
                   }),
               }
-            : undefined
+            : {
+                label: 'এই সদস্যের উত্তোলন',
+                hint: `স্থিতি ${fmt.currency(newBalance)}`,
+                onPress: () =>
+                  router.replace({
+                    pathname: '/(app)/withdraw',
+                    params: { memberId: String(success.member.id) },
+                  }),
+              }
         }
         anotherLabel="অন্য সদস্যের জন্য জমা"
         onAnother={() => {
@@ -106,6 +134,24 @@ export default function DepositScreen() {
     <SafeAreaView edges={['bottom']} style={styles.container}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.body}>
+          <TxnModeToggle
+            mode="deposit"
+            onSwitch={(next) => {
+              if (next === 'withdraw') {
+                router.replace({
+                  pathname: '/(app)/withdraw',
+                  params: member ? { memberId: String(member.id) } : {},
+                });
+              } else if (next === 'installment') {
+                // Only carry over the member if they actually have an active
+                // loan; otherwise let the installment picker auto-open and
+                // show only loan-holders.
+                const carry = member?.active_loan ? { memberId: String(member.id) } : {};
+                router.replace({ pathname: '/(app)/installment', params: carry });
+              }
+            }}
+          />
+
           {member ? (
             <MemberCard member={member} context="deposit" onEdit={() => setPickerOpen(true)} />
           ) : (
@@ -131,8 +177,8 @@ export default function DepositScreen() {
             subtitle={fmt.currency(amount)}
             size="xl"
             disabled={!canSubmit}
-            loading={mutation.isPending}
-            onPress={() => mutation.mutate()}
+            loading={isPending}
+            onPress={handleSubmit}
           />
         </View>
       </KeyboardAvoidingView>

@@ -36,18 +36,16 @@ export function MemberCard({ member, context, onEdit }: MemberCardProps) {
             সঞ্চয় স্থিতি  <Text variant="bodyMedium">{fmt.currency(member.savings_balance)}</Text>
           </Text>
         )}
+        {context === 'withdraw' && (
+          <Text variant="small" color="textMuted">
+            সঞ্চয় স্থিতি  <Text variant="bodyMedium">{fmt.currency(member.savings_balance)}</Text>
+          </Text>
+        )}
         {context === 'installment' && member.active_loan && (
-          <View style={{ gap: 2 }}>
-            <Text variant="small" color="textMuted">
-              কর্জ {fmt.currency(member.active_loan.amount)} • বাকি{' '}
-              <Text variant="bodyMedium">{fmt.currency(member.active_loan.total_due)}</Text>
-            </Text>
-            <Text variant="small" color="textMuted">
-              {fmt.int(member.active_loan.installment_paid)} /{' '}
-              {fmt.int(member.active_loan.total_installment)} কিস্তি • মাসিক{' '}
-              {fmt.currency(member.active_loan.monthly_installment)}
-            </Text>
-          </View>
+          <Text variant="small" color="textMuted">
+            কর্জ {fmt.currency(member.active_loan.amount)} • বাকি{' '}
+            <Text variant="bodyMedium">{fmt.currency(member.active_loan.total_due)}</Text>
+          </Text>
         )}
         {context === 'loan-disbursement' && (
           <Text variant="small" color="textMuted">

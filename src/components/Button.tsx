@@ -52,15 +52,22 @@ export function Button({
     >
       {loading ? (
         <ActivityIndicator color={palette.text} />
-      ) : (
+      ) : subtitle ? (
         <View style={styles.row}>
           <Text style={[typography[size === 'xl' ? 'h3' : 'bodyMedium'], { color: palette.text }]}>
             {title}
           </Text>
-          {subtitle ? (
-            <Text style={[typography.bodyMedium, { color: palette.text }]}>{subtitle}</Text>
-          ) : null}
+          <Text style={[typography.bodyMedium, { color: palette.text }]}>{subtitle}</Text>
         </View>
+      ) : (
+        <Text
+          style={[
+            typography[size === 'xl' ? 'h3' : 'bodyMedium'],
+            { color: palette.text, textAlign: 'center' },
+          ]}
+        >
+          {title}
+        </Text>
       )}
     </Pressable>
   );

@@ -39,38 +39,66 @@ export default function ReportsScreen() {
     saversQuery.refetch();
   };
 
-  // Build chart data (grouped bars: disbursement vs collection per month)
+  // Build chart data (grouped bars: disbursement vs collection per month).
+  // Only includes months that actually have any disbursement or collection
+  // value, so an account with no history just shows "no data" instead of
+  // crashing the chart with all-zero bars.
   const chartData = useMemo(() => {
     const data: Array<Record<string, unknown>> = [];
-    const months = monthlyQuery.data ?? [];
+    const months = (monthlyQuery.data ?? []).filter(
+      (p) => (p.disbursement ?? 0) > 0 || (p.collection ?? 0) > 0,
+    );
     for (const p of months) {
       const label = bengaliShortMonth(p.month);
+      const disbursementK = Math.round((p.disbursement ?? 0) / 1000);
+      const collectionK = Math.round((p.collection ?? 0) / 1000);
       data.push({
-        value: Math.round(p.disbursement / 1000),  // in thousands
+        value: disbursementK,
         label,
         spacing: 2,
         labelWidth: 40,
         labelTextStyle: { color: colors.textMuted, fontSize: 10 },
         frontColor: colors.warning,
+        topLabelComponent: () => (
+          <Text variant="caption" style={styles.barTopLabel}>
+            {toBengaliNumerals(disbursementK)}
+          </Text>
+        ),
       });
       data.push({
-        value: Math.round(p.collection / 1000),
+        value: collectionK,
         frontColor: colors.success,
+        topLabelComponent: () => (
+          <Text variant="caption" style={styles.barTopLabel}>
+            {toBengaliNumerals(collectionK)}
+          </Text>
+        ),
       });
     }
     return data;
   }, [monthlyQuery.data]);
 
-  const collectionPctData = useMemo(() => {
+  const chartMaxValue = useMemo(() => {
     const months = monthlyQuery.data ?? [];
+    if (months.length === 0) return 50;
+    const peak = Math.max(
+      ...months.map((p) => Math.max(p.disbursement ?? 0, p.collection ?? 0)),
+    );
+    return Math.max(50, Math.ceil(peak / 1000 / 10) * 10);
+  }, [monthlyQuery.data]);
+
+  const collectionPctData = useMemo(() => {
+    const months = (monthlyQuery.data ?? []).filter(
+      (p) => (p.disbursement ?? 0) > 0 || (p.collection ?? 0) > 0,
+    );
     return months.map((p) => ({
-      value: p.collection_percent,
+      value: p.collection_percent ?? 0,
       label: bengaliShortMonth(p.month),
       labelTextStyle: { color: colors.textMuted, fontSize: 10 },
       frontColor: colors.primary,
       topLabelComponent: () => (
         <Text variant="caption" style={{ fontSize: 9, marginBottom: 2 }}>
-          {toBengaliNumerals(p.collection_percent)}%
+          {toBengaliNumerals(p.collection_percent ?? 0)}%
         </Text>
       ),
     }));
@@ -115,9 +143,9 @@ export default function ReportsScreen() {
       {/* Today snapshot */}
       <Section title="আজকের সারাংশ">
         <KV label="নগদ স্থিতি" value={fmt.currency(summaryQuery.data?.cash_in_hand ?? 0)} highlight />
-        <KV label="আজকের সঞ্চয়" value={fmt.currency(summaryQuery.data?.today.deposit_total ?? 0)} />
-        <KV label="আজকের কিস্তি" value={fmt.currency(summaryQuery.data?.today.installment_total ?? 0)} />
-        <KV label="আজকের কর্জ প্রদান" value={fmt.currency(summaryQuery.data?.today.disbursement_total ?? 0)} />
+        <KV label="আজকের সঞ্চয়" value={fmt.currency(summaryQuery.data?.today?.deposit_total ?? 0)} />
+        <KV label="আজকের কিস্তি" value={fmt.currency(summaryQuery.data?.today?.installment_total ?? 0)} />
+        <KV label="আজকের কর্জ প্রদান" value={fmt.currency(summaryQuery.data?.today?.disbursement_total ?? 0)} />
       </Section>
 
       {/* Monthly bar chart - disbursement vs collection */}
@@ -129,6 +157,8 @@ export default function ReportsScreen() {
         </View>
         {monthlyQuery.isLoading ? (
           <Loading />
+        ) : chartData.length === 0 ? (
+          <Text color="textMuted" center style={styles.emptyChart}>কোনো ডেটা নেই</Text>
         ) : (
           <View style={styles.chartWrap}>
             <BarChart
@@ -142,7 +172,7 @@ export default function ReportsScreen() {
               yAxisColor={colors.border}
               yAxisTextStyle={{ color: colors.textMuted, fontSize: 10 }}
               noOfSections={4}
-              maxValue={Math.max(...(monthlyQuery.data?.flatMap((p) => [p.disbursement, p.collection]) ?? [0]).map((v) => Math.ceil(v / 1000 / 10) * 10), 50)}
+              maxValue={chartMaxValue}
               isAnimated
             />
           </View>
@@ -153,6 +183,8 @@ export default function ReportsScreen() {
       <Section title="মাসিক আদায় শতাংশ">
         {monthlyQuery.isLoading ? (
           <Loading />
+        ) : collectionPctData.length === 0 ? (
+          <Text color="textMuted" center style={styles.emptyChart}>কোনো ডেটা নেই</Text>
         ) : (
           <View style={styles.chartWrap}>
             <BarChart
@@ -308,6 +340,8 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   dot: { width: 10, height: 10, borderRadius: 5 },
   chartWrap: { paddingVertical: spacing.sm, paddingRight: spacing.sm },
+  barTopLabel: { fontSize: 9, marginBottom: 2, color: colors.textMuted },
+  emptyChart: { paddingVertical: spacing.xl },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',

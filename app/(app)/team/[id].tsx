@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, FlatList, StyleSheet, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
@@ -10,13 +10,36 @@ import { listTeams } from '@/api/endpoints/members';
 import { MemberRow } from '@/components/MemberRow';
 import { colors, radius, spacing } from '@/theme';
 import { fmt } from '@/utils/fmt';
+import { extractApiError } from '@/utils/apiError';
 
 export default function TeamDetailScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const qc = useQueryClient();
   const { id } = useLocalSearchParams<{ id: string }>();
   const teamId = Number(id);
   const [search, setSearch] = useState('');
+
+  const deleteMutation = useMutation({
+    mutationFn: () => membersApi.deleteTeam(teamId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['teams'] });
+      qc.invalidateQueries({ queryKey: ['members'] });
+      router.back();
+    },
+    onError: (err) => Alert.alert('ত্রুটি', extractApiError(err, 'মুছে ফেলা যায়নি')),
+  });
+
+  const confirmDelete = () => {
+    Alert.alert(
+      'দল মুছবেন?',
+      `${teamQuery.data?.name ?? 'এই দল'} মুছে ফেলবেন? এটি ফেরানো যাবে না।`,
+      [
+        { text: 'বাতিল', style: 'cancel' },
+        { text: 'মুছুন', style: 'destructive', onPress: () => deleteMutation.mutate() },
+      ],
+    );
+  };
 
   const teamQuery = useQuery({
     queryKey: ['teams'],
@@ -101,6 +124,17 @@ export default function TeamDetailScreen() {
           }
         />
       )}
+
+      {(membersQuery.data?.length ?? 0) === 0 ? (
+        <View style={styles.deleteWrap}>
+          <Button
+            title="দল মুছুন"
+            variant="danger"
+            loading={deleteMutation.isPending}
+            onPress={confirmDelete}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -131,4 +165,9 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   center: { padding: spacing.xxl, alignItems: 'center', justifyContent: 'center' },
+  deleteWrap: {
+    padding: spacing.base,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
 });

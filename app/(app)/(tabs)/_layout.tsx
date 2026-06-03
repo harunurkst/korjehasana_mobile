@@ -53,6 +53,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="loans"
+        options={{
+          title: t('tabs.loans'),
+          tabBarIcon: ({ focused }) => <TabIcon glyph="💸" focused={focused} />,
+        }}
+      />
+      <Tabs.Screen
         name="reports"
         options={{
           title: t('tabs.reports'),

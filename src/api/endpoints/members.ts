@@ -47,3 +47,11 @@ export async function createTeam(payload: { name: string; address?: string }): P
   const { data } = await api.post<Team>('/organization/teams/', payload);
   return data;
 }
+
+export async function deleteMember(id: number): Promise<void> {
+  await api.delete(`/peoples/members/${id}/`);
+}
+
+export async function deleteTeam(id: number): Promise<void> {
+  await api.delete(`/organization/teams/${id}/`);
+}

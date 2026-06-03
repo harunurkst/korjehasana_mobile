@@ -4,18 +4,16 @@
     "slug": "korjehasana-mobile",
     "version": "0.1.0",
     "orientation": "portrait",
+    "icon": "./src/assets/logo.png",
     "scheme": "korjehasana",
     "userInterfaceStyle": "light",
-    "splash": {
-      "resizeMode": "contain",
-      "backgroundColor": "#0F766E"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.korjehasana.mobile"
     },
     "android": {
       "adaptiveIcon": {
+        "foregroundImage": "./src/assets/logo.png",
         "backgroundColor": "#0F766E"
       },
       "package": "com.korjehasana.mobile",
@@ -26,16 +24,26 @@
         "android.permission.USE_FINGERPRINT"
       ]
     },
+    "web": {
+      "favicon": "./src/assets/favicon.png"
+    },
     "plugins": [
       "expo-router",
       "expo-font",
       "expo-secure-store",
       "expo-local-authentication",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./src/assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0F766E"
+        }
+      ]
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     },
     "extra": {
       "apiUrl": "https://korjehasana.com/api/v1",

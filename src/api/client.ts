@@ -41,8 +41,15 @@ async function refreshAccessToken(): Promise<string | null> {
       );
       useAuthStore.getState().setAccessToken(res.data.access);
       return res.data.access;
-    } catch {
-      await useAuthStore.getState().logout();
+    } catch (err) {
+      // Only force logout when the server explicitly rejects the refresh token
+      // (refresh expired / revoked). Transient failures — no network, timeout,
+      // 5xx — must NOT wipe the session, otherwise users get kicked back to
+      // the login form on every flaky connection.
+      const status = (err as AxiosError)?.response?.status;
+      if (status === 401 || status === 403) {
+        await useAuthStore.getState().logout();
+      }
       return null;
     } finally {
       refreshPromise = null;

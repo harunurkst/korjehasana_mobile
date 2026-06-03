@@ -73,6 +73,12 @@ export interface DepositPayload {
   date: string;
 }
 
+export interface WithdrawPayload {
+  member: number;
+  amount: number;
+  date: string;
+}
+
 export interface InstallmentPayload {
   loan: number;
   amount: number;
@@ -128,6 +134,55 @@ export interface BorrowerRow extends MemberMini {
 
 export interface SaverRow extends MemberMini {
   savings_balance: number;
+}
+
+export interface LoanRequest {
+  id: number;
+  member: number;
+  member_name: string;
+  member_serial: number;
+  team_name: string;
+  requested_amount: number;
+  total_installment: number;
+  loan_reason: number | null;
+  loan_reason_name: string | null;
+  note: string;
+  position: number;
+  status: 'pending' | 'disbursed' | 'cancelled';
+  has_active_loan: boolean;
+  created_at: string;
+}
+
+export interface LoanRequestCreate {
+  member: number;
+  requested_amount: number;
+  total_installment: number;
+  loan_reason?: number | null;
+  note?: string;
+}
+
+export interface LoanRow {
+  loan_id: number;
+  member_id: number;
+  name: string;
+  guardian_name?: string | null;
+  mobile?: string | null;
+  team_name: string;
+  serial_number: number;
+  loan_amount: number;
+  loan_date: string;
+  final_due_date: string;
+  weekly_installment: number;
+  total_installment: number;
+  installment_paid: number;
+  total_paid: number;
+  total_due: number;
+  is_paid: boolean;
+  weeks_overdue: number;
+  amount_overdue: number;
+  last_payment_date: string | null;
+  days_since_last_payment: number | null;
+  past_final_due_date: boolean;
 }
 
 export type CategoryKind = 'income' | 'expense';

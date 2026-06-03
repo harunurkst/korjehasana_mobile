@@ -14,6 +14,7 @@ export default function AppLayout() {
     >
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="deposit" options={{ title: 'সঞ্চয় জমা' }} />
+      <Stack.Screen name="withdraw" options={{ title: 'উত্তোলন' }} />
       <Stack.Screen name="installment" options={{ title: 'কর্জ ফেরত' }} />
       <Stack.Screen name="loan-disbursement" options={{ title: 'কর্জ প্রদান' }} />
       <Stack.Screen name="loan-confirm" options={{ title: 'নিশ্চিত করুন' }} />

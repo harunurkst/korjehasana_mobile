@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useOfflineMutation } from '@/sync/useOfflineMutation';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@/components/Text';
 import { Button } from '@/components/Button';
 import { TransactionSuccess } from '@/components/TransactionSuccess';
-import { transactionsApi, membersApi } from '@/api';
+import { membersApi, loanRequestsApi } from '@/api';
 import { fmt } from '@/utils/fmt';
 import { formatBengaliDate } from '@/utils/dateFormat';
 import { colors, radius, spacing } from '@/theme';
@@ -22,13 +23,14 @@ export default function LoanConfirmScreen() {
     amount: string;
     totalInstallment: string;
     date: string;
+    requestId?: string;
   }>();
 
   const memberId = Number(params.memberId);
   const amount = Number(params.amount);
   const totalInstallment = Number(params.totalInstallment);
 
-  const [success, setSuccess] = useState(false);
+  const [success, setSuccess] = useState<{ offline: boolean } | null>(null);
 
   const memberQuery = useQuery({
     queryKey: ['member', memberId],
@@ -36,24 +38,42 @@ export default function LoanConfirmScreen() {
     enabled: !Number.isNaN(memberId),
   });
 
-  const mutation = useMutation({
-    mutationFn: () =>
-      transactionsApi.postLoanDisbursement({
-        member: memberId,
-        amount,
-        total_installment: totalInstallment,
-        date: params.date,
-      }),
-    onSuccess: () => {
+  const { submit, isPending } = useOfflineMutation();
+
+  const handleSubmit = async () => {
+    if (!memberQuery.data) return;
+    try {
+      const result = await submit({
+        kind: 'loan-disbursement',
+        memberId,
+        memberName: memberQuery.data.name,
+        payload: {
+          member: memberId,
+          amount,
+          total_installment: totalInstallment,
+          date: params.date,
+        },
+      });
       qc.invalidateQueries({ queryKey: ['branch-summary'] });
       qc.invalidateQueries({ queryKey: ['member', memberId] });
       qc.invalidateQueries({ queryKey: ['members'] });
-      setSuccess(true);
-    },
-    onError: (err) => {
+      qc.invalidateQueries({ queryKey: ['loans'] });
+      if (params.requestId && !result.offline) {
+        const reqId = Number(params.requestId);
+        if (!Number.isNaN(reqId)) {
+          try {
+            await loanRequestsApi.markLoanRequestDisbursed(reqId);
+          } catch {
+            // best-effort: queue cleanup is non-critical to disbursement
+          }
+          qc.invalidateQueries({ queryKey: ['loan-requests'] });
+        }
+      }
+      setSuccess({ offline: result.offline });
+    } catch (err) {
       Alert.alert(t('common.error'), extractApiError(err, t('errors.generic')));
-    },
-  });
+    }
+  };
 
   const member = memberQuery.data;
   const monthly = Math.round(amount / Math.max(1, totalInstallment));
@@ -65,6 +85,7 @@ export default function LoanConfirmScreen() {
         type="loan-disbursement"
         member={member}
         amount={amount}
+        offline={success.offline}
         context={{
           newLoanInstallments: totalInstallment,
           newLoanMonthly: monthly,
@@ -115,8 +136,8 @@ export default function LoanConfirmScreen() {
           title={t('loanDisbursement.confirmCta')}
           variant="primary"
           size="lg"
-          loading={mutation.isPending}
-          onPress={() => mutation.mutate()}
+          loading={isPending}
+          onPress={handleSubmit}
           fullWidth={false}
           style={{ flex: 1 }}
         />

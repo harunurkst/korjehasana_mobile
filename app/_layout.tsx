@@ -9,6 +9,7 @@ import '@/i18n';
 import { queryClient } from '@/store/queryClient';
 import { useAuthStore } from '@/store/auth';
 import { useAppFonts } from '@/hooks/useAppFonts';
+import { setupSync } from '@/sync/setupSync';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {
@@ -22,6 +23,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     void hydrate();
+    setupSync();
   }, [hydrate]);
 
   useEffect(() => {
@@ -68,9 +70,9 @@ function AuthGate() {
     const inAuth = segs[0] === '(auth)';
     const authScreen = segs[1];
 
-    // Not logged in: must be in auth group
+    // Not logged in: must be in auth group on the login screen
     if (!user || !refreshToken) {
-      if (!inAuth) router.replace('/(auth)/login');
+      if (!inAuth || authScreen !== 'login') router.replace('/(auth)/login');
       return;
     }
 

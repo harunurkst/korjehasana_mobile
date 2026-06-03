@@ -13,5 +13,22 @@
     "pinConfirmTitle": "Confirm PIN", "pinUnlockTitle": "Unlock with PIN",
     "pinMismatch": "PINs don't match", "pinWrong": "Wrong PIN", "logout": "Logout"
   },
-  "tabs": { "home": "Home", "teams": "Teams", "reports": "Reports", "account": "Account" }
+  "tabs": { "home": "Home", "teams": "Teams", "loans": "Loans", "reports": "Reports", "account": "Account" },
+  "actions": {
+    "deposit": "Deposit",
+    "withdraw": "Withdraw",
+    "installment": "Installment",
+    "loanDisbursement": "Loan Disburse",
+    "addMember": "Add Member",
+    "addTeam": "Add Team",
+    "report": "Report"
+  },
+  "withdraw": {
+    "title": "Savings Withdrawal",
+    "amountLabel": "Withdrawal amount",
+    "cta": "Withdraw",
+    "successTitle": "Withdrawal successful",
+    "remainingBalance": "Remaining balance",
+    "amountTooLarge": "Amount exceeds balance"
+  }
 }

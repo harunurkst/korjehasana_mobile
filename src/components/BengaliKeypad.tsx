@@ -70,16 +70,16 @@ function Key({ label, onPress, variant = 'normal' }: KeyProps) {
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   row: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
   },
   key: {
     flex: 1,
-    minHeight: 56,
+    minHeight: 48,
     borderRadius: radius.md,
     backgroundColor: colors.surface,
     borderWidth: 1,

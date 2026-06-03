@@ -18,12 +18,17 @@ import type { Member } from '@/types/api';
 export default function LoanDisbursementScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const params = useLocalSearchParams<{ memberId?: string }>();
+  const params = useLocalSearchParams<{
+    memberId?: string;
+    amount?: string;
+    totalInstallment?: string;
+    requestId?: string;
+  }>();
 
   const [member, setMember] = useState<Member | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [amount, setAmount] = useState(0);
-  const [installments, setInstallments] = useState(24);
+  const [amount, setAmount] = useState(() => Number(params.amount) || 0);
+  const [installments, setInstallments] = useState(() => Number(params.totalInstallment) || 24);
   const [date, setDate] = useState(todayIso());
 
   useEffect(() => {
@@ -52,6 +57,7 @@ export default function LoanDisbursementScreen() {
         amount: String(amount),
         totalInstallment: String(installments),
         date,
+        ...(params.requestId ? { requestId: String(params.requestId) } : {}),
       },
     });
   };

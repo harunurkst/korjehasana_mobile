@@ -3,6 +3,7 @@ import type {
   BorrowerRow,
   BranchKpis,
   BranchSummary,
+  LoanRow,
   MonthlyPoint,
   SaverRow,
 } from '@/types/api';
@@ -37,6 +38,13 @@ export async function getTopSavers(limit = 10): Promise<SaverRow[]> {
   const { data } = await api.get<SaverRow[]>('/report/top-savers/', {
     params: { limit },
   });
+  return data;
+}
+
+export async function getLoans(
+  status: 'active' | 'overdue' | 'paid' | 'all' = 'active',
+): Promise<LoanRow[]> {
+  const { data } = await api.get<LoanRow[]>('/report/loans/', { params: { status } });
   return data;
 }
 
